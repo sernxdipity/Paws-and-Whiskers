@@ -10,8 +10,8 @@ require_once __DIR__ . '/config/db_connect.php';
 $userId = (int) ($_SESSION['user_id'] ?? 0);
 
 if ($userId <= 0) {
-    http_response_code(401);
-    exit('Please log in to access this page.');
+    header('Location: admin_login.php');
+    exit;
 }
 
 // Verify administrator role using the database
@@ -475,10 +475,63 @@ function e($value) {
                 box-sizing: border-box;
             }
 }
+        .admin-topbar {
+            background: #2f352f;
+            color: white;
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .admin-topbar-brand {
+            font-weight: 700;
+            font-size: 17px;
+            color: white;
+        }
+
+        .admin-topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .admin-topbar-actions a {
+            color: #e4eee2;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .admin-topbar-actions a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .admin-logout-btn {
+            background: #789b75;
+            color: white !important;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .admin-logout-btn:hover {
+            background: #5f815c;
+            text-decoration: none !important;
+        }
     </style>
 </head>
 
 <body>
+    <header class="admin-topbar">
+        <span class="admin-topbar-brand">🐾 Paws &amp; Whiskers — Admin Portal</span>
+        <nav class="admin-topbar-actions">
+            <a href="index.html">View Website</a>
+            <a href="logout.php" class="admin-logout-btn">Logout</a>
+        </nav>
+    </header>
     <main class="admin-container">
 
         <h1>Admin Dashboard</h1>

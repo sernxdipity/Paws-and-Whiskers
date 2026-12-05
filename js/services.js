@@ -1,70 +1,193 @@
 // ==============================
-// PET SERVICE DATA 
+// DYNAMIC PET SERVICE DIRECTORY
 // ==============================
-const services = [
-    { id: 1, name: "Signature Dog Spa", category: "Dog", price: 85, imgSrc: "images/srv-dog-spa.jpg", description: "A complete cleansing, conditioning and coat care treatment for a fresh finish." },
-    { id: 2, name: "Puppy First Groom", category: "Dog", price: 65, imgSrc: "images/srv-dog-puppy.jpg", description: "A gentle introduction to grooming designed to help puppies feel comfortable." },
-    { id: 3, name: "Dog De-Shedding", category: "Dog", price: 95, imgSrc: "images/srv-dog-shed.jpg", description: "Specialised coat treatment that helps remove loose fur and reduce shedding." },
-    { id: 4, name: "Dog Nail & Paw Care", category: "Dog", price: 35, imgSrc: "images/srv-dog-paw.jpg", description: "Professional nail trimming with gentle paw cleaning and moisturising." },
-    { id: 5, name: "Gentle Cat Retreat", category: "Cat", price: 75, imgSrc: "images/srv-cat-spa.jpg", description: "A calm grooming experience designed especially for sensitive felines." },
-    { id: 6, name: "Cat Coat & Brush", category: "Cat", price: 55, imgSrc: "images/srv-cat-brush.jpg", description: "Gentle brushing to reduce tangles and keep fur soft and healthy." },
-    { id: 7, name: "Cat Hygiene Groom", category: "Cat", price: 65, imgSrc: "images/srv-cat-hygiene.jpg", description: "A hygienic session focused on maintaining cleanliness and everyday comfort." },
-    { id: 8, name: "Cat Nail Care", category: "Cat", price: 30, imgSrc: "images/srv-cat-nail.jpg", description: "Safe and careful nail trimming performed in a pet-friendly environment." },
-    { id: 9, name: "Bunny Care Session", category: "Rabbit", price: 55, imgSrc: "images/srv-rabbit-care.jpg", description: "Gentle coat care, hygiene maintenance and nail trimming for your rabbit." },
-    { id: 10, name: "Rabbit Coat Groom", category: "Rabbit", price: 45, imgSrc: "images/srv-rabbit-groom.jpg", description: "Careful brushing to remove loose fur and maintain a clean coat." },
-    { id: 11, name: "Rabbit Nail Trim", category: "Rabbit", price: 25, imgSrc: "images/srv-rabbit-nail.jpg", description: "Gentle nail trimming designed specifically for the safety of rabbits." },
-    { id: 12, name: "Fluffy Treatment", category: "Rabbit", price: 60, imgSrc: "images/srv-rabbit-fluff.jpg", description: "Specialised coat maintenance for fluffy rabbits prone to matting." }
-];
-
 const servicesGrid = document.getElementById("servicesGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
+let allServices = [];
+let activeCategory = "All";
+
+const style = document.createElement("style");
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .service-badges {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+    .service-badges .category-tag {
+        margin-bottom: 0;
+    }
+    .tier-tag {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .tier-Bronze { background-color: #f4e6d8; color: #8c5327; }
+    .tier-Silver { background-color: #eceff2; color: #4b5563; }
+    .tier-Gold { background-color: #fef3c7; color: #92400e; }
+    .services-status-msg {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 40px 20px;
+        background: white;
+        border-radius: 20px;
+        color: #666;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    }
+`;
+document.head.appendChild(style);
+
+function createServiceCard(service, index) {
+    const card = document.createElement("div");
+    card.classList.add("service-card");
+    card.style.animation = `fadeIn 0.4s ease forwards ${index * 0.05}s`;
+    card.style.opacity = "0";
+
+    const imgWrap = document.createElement("div");
+    imgWrap.classList.add("service-image");
+    imgWrap.style.padding = "0";
+    imgWrap.style.overflow = "hidden";
+    imgWrap.style.background = "#e9e3d8";
+
+    const img = document.createElement("img");
+    img.src = service.imgSrc;
+    img.alt = service.name;
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.objectFit = "cover";
+    img.style.transition = "transform 0.3s ease";
+    imgWrap.appendChild(img);
+
+    const content = document.createElement("div");
+    content.classList.add("service-content");
+
+    const badges = document.createElement("div");
+    badges.classList.add("service-badges");
+
+    const catTag = document.createElement("span");
+    catTag.classList.add("category-tag");
+    catTag.textContent = service.category;
+    badges.appendChild(catTag);
+
+    if (service.tier) {
+        const tierTag = document.createElement("span");
+        tierTag.classList.add("tier-tag", `tier-${service.tier}`);
+        tierTag.textContent = `${service.tier} Tier`;
+        badges.appendChild(tierTag);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = service.name;
+
+    const desc = document.createElement("p");
+    desc.textContent = service.description;
+
+    const bottom = document.createElement("div");
+    bottom.classList.add("service-bottom");
+
+    const price = document.createElement("span");
+    price.classList.add("service-price");
+    price.textContent = `RM ${Number(service.price).toFixed(2)}`;
+
+    const bookLink = document.createElement("a");
+    bookLink.href = `booking.php?service_id=${encodeURIComponent(service.id)}`;
+    bookLink.textContent = "Book Now →";
+
+    bottom.appendChild(price);
+    bottom.appendChild(bookLink);
+
+    content.appendChild(badges);
+    content.appendChild(title);
+    content.appendChild(desc);
+    content.appendChild(bottom);
+
+    card.appendChild(imgWrap);
+    card.appendChild(content);
+
+    return card;
+}
+
+function showStatusMessage(message) {
+    if (!servicesGrid) {
+        return;
+    }
+    servicesGrid.innerHTML = "";
+    const msgBox = document.createElement("div");
+    msgBox.classList.add("services-status-msg");
+    msgBox.textContent = message;
+    servicesGrid.appendChild(msgBox);
+}
+
 function displayServices(serviceList) {
-    servicesGrid.style.opacity = 0;
-    
+    if (!servicesGrid) {
+        return;
+    }
+
+    servicesGrid.style.opacity = "0";
+
     setTimeout(() => {
         servicesGrid.innerHTML = "";
 
-        serviceList.forEach((service, index) => {
-            const card = document.createElement("div");
-            card.classList.add("service-card");
-            card.style.animation = `fadeIn 0.4s ease forwards ${index * 0.05}s`;
-            card.style.opacity = "0"; 
+        if (!serviceList.length) {
+            showStatusMessage("No services found for this category.");
+        } else {
+            serviceList.forEach((service, index) => {
+                servicesGrid.appendChild(createServiceCard(service, index));
+            });
+        }
 
-            card.innerHTML = `
-                <div class="service-image" style="padding: 0; overflow: hidden; background: #e9e3d8;">
-                    <img src="${service.imgSrc}" alt="${service.name}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;">
-                </div>
-                <div class="service-content">
-                    <span class="category-tag">${service.category}</span>
-                    <h3>${service.name}</h3>
-                    <p>${service.description}</p>
-                    <div class="service-bottom">
-                        <span class="service-price">RM${service.price}</span>
-                        <a href="booking.php">Book Now →</a>
-                    </div>
-                </div>
-            `;
-            servicesGrid.appendChild(card);
-        });
-
-        servicesGrid.style.opacity = 1;
+        servicesGrid.style.opacity = "1";
         servicesGrid.style.transition = "opacity 0.3s ease";
-    }, 200);
+    }, 150);
 }
 
-filterButtons.forEach(button => {
+function applyCategoryFilter(category) {
+    activeCategory = category;
+    if (category === "All") {
+        displayServices(allServices);
+    } else {
+        displayServices(allServices.filter((s) => s.category === category));
+    }
+}
+
+filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
-        filterButtons.forEach(btn => btn.classList.remove("active"));
+        filterButtons.forEach((btn) => btn.classList.remove("active"));
         button.classList.add("active");
-        const category = button.dataset.category;
-        if (category === "All") displayServices(services);
-        else displayServices(services.filter(s => s.category === category));
+        applyCategoryFilter(button.dataset.category || "All");
     });
 });
 
-const style = document.createElement('style');
-style.innerHTML = `@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }`;
-document.head.appendChild(style);
+async function loadServicesFromDatabase() {
+    if (!servicesGrid) {
+        return;
+    }
 
-displayServices(services);
+    showStatusMessage("Loading grooming services...");
+
+    try {
+        const response = await fetch("services_api.php", { cache: "no-store" });
+        const payload = await response.json();
+
+        if (!response.ok || !payload.ok || !Array.isArray(payload.services)) {
+            throw new Error(payload.error || "Failed to load services.");
+        }
+
+        allServices = payload.services;
+        applyCategoryFilter(activeCategory);
+    } catch (error) {
+        console.error("Failed to fetch services:", error);
+        showStatusMessage("Unable to load services from the database right now. Please make sure Apache & MySQL are running and paws_whiskers is imported.");
+    }
+}
+
+loadServicesFromDatabase();
