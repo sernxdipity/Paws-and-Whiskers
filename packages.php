@@ -155,7 +155,25 @@ $packageAddons = $addonStmt->fetchAll();
         .animal-selector select:focus {
             outline: none;
             border-color: #789b75;
-}
+        }
+
+        .package-book-btn {
+            display: inline-block;
+            margin-top: auto;
+            padding: 14px 20px;
+            background: #789b75;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .package-book-btn:hover {
+            background: #5f815c;
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -179,10 +197,6 @@ $packageAddons = $addonStmt->fetchAll();
         <section class="packages-header">
             <p class="section-label">PRICING TIERS</p>
             <h1>Choose the Perfect Spa Day</h1>
-                <p style="color: #789b75; text-align: center;">
-                    Package records loaded:
-                    <?= count($packages) ?>
-                </p>
             <p style="color:#666; font-size:17px; max-width:650px; margin:auto;">From essential hygiene to ultimate luxury, find the right grooming package to keep your pet healthy, happy, and looking their best.</p>
         </section>
 
@@ -251,6 +265,7 @@ $packageAddons = $addonStmt->fetchAll();
                     <li>Advanced Hair-Trim Options</li>
                     <li>Advanced Dental Cleaning & Brushing</li>
                 </ul>
+
                 <?php if (isset($selectedPackages['Silver'])): ?>
                     <a
                         href="booking.php?service_id=<?= (int)$selectedPackages['Silver']['ServiceID'] ?>"
@@ -259,6 +274,7 @@ $packageAddons = $addonStmt->fetchAll();
                         Book Silver Package
                     </a>
                 <?php endif; ?>
+
                 </div>
 
             <div class="package-card">
@@ -272,6 +288,7 @@ $packageAddons = $addonStmt->fetchAll();
                     <li>Breed-Specific Full Hair-Trim</li>
                     <li>Full Dental Cleaning & Tartar Polish</li>
                 </ul>
+
                 <?php if (isset($selectedPackages['Gold'])): ?>
                     <a
                         href="booking.php?service_id=<?= (int)$selectedPackages['Gold']['ServiceID'] ?>"
